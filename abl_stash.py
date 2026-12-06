@@ -4,28 +4,31 @@ import sys
 import gzip
 import xml.etree.ElementTree as ET
 
+def copy_samples(als_path, target_path):
+    os.makedirs(target_path, exist_ok=True) # skapa mapp om den inte redan finns
+
+    with gzip.open(als_path, 'rb') as f:
+        file_content = f.read()
+
+    # hitta samples i sökvägen
+    root = ET.fromstring(file_content)
+
+    # skriv ableton version
+    version = root.get('Creator')
+    print(version)
+
+    device_types = ['OriginalSimpler', 'MultiSampler', 'AudioClip']
+    for device_type in device_types:
+        for device in root.iter(device_type):
+            for sample in device.iter('SampleRef'):
+                file_ref = sample.find('FileRef')
+                path = file_ref.find('Path')
+                value = path.get('Value')
+                if os.path.exists(value):
+                    shutil.copy(value, target_path) # kopiera filer till specifierad mapp
+                else:
+                    print('File missing: ', value)
+
 als_path = sys.argv[1] # hitta sökväg för ableton projekt
 target_path = sys.argv[2] # målmappen för att kopiera
-os.makedirs(target_path, exist_ok=True) # skapa mapp om den inte redan finns
-
-with gzip.open(als_path, 'rb') as f:
-    file_content = f.read()
-
-# hitta samples i sökvägen
-root = ET.fromstring(file_content)
-
-# skriv ableton version
-version = root.get('Creator')
-print(version)
-
-device_types = ['OriginalSimpler', 'MultiSampler', 'AudioClip']
-for device_type in device_types:
-    for device in root.iter(device_type):
-        for sample in device.iter('SampleRef'):
-            file_ref = sample.find('FileRef')
-            path = file_ref.find('Path')
-            value = path.get('Value')
-            if os.path.exists(value):
-                shutil.copy(value, target_path) # kopiera filer till specifierad mapp
-            else:
-                print('File missing: ', value)
+copy_samples(als_path, target_path)
