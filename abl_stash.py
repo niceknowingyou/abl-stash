@@ -1,3 +1,5 @@
+import tkinter as tk
+from tkinter import filedialog
 import shutil
 import os
 import sys
@@ -29,6 +31,19 @@ def copy_samples(als_path, target_path):
                 else:
                     print('File missing: ', value)
 
-als_path = sys.argv[1] # hitta sökväg för ableton projekt
-target_path = sys.argv[2] # målmappen för att kopiera
-copy_samples(als_path, target_path)
+# als_path = sys.argv[1] # hitta sökväg för ableton projekt
+# target_path = sys.argv[2] # målmappen för att kopiera
+# copy_samples(als_path, target_path)
+
+# välj projekt
+def choose_project():
+    path = filedialog.askopenfilename(filetypes=[('Ableton Live Set', '*.als')])
+    print(path)
+
+window = tk.Tk()
+window.title('abl-stash oliver2026')
+
+button = tk.Button(window, text='choose project', command=choose_project)
+button.pack() # lägger in knappen i fönstret
+
+window.mainloop()
