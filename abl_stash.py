@@ -1,15 +1,22 @@
+import shutil
+import os
 import sys
 import gzip
 import xml.etree.ElementTree as ET
 
 als_path = sys.argv[1] # hitta sökväg för ableton projekt
+target_path = sys.argv[2] # målmappen för att kopiera
+os.makedirs(target_path, exist_ok=True) # skapa mapp om den inte redan finns
+
 with gzip.open(als_path, 'rb') as f:
     file_content = f.read()
     
+# hitta samples i sökvägen
 root = ET.fromstring(file_content)
 version = root.get('Creator')
 print(version)
 for sample in root.iter('SampleRef'):
     file_ref = sample.find('FileRef')
     path = file_ref.find('Path')
-    print(path.get('Value'))
+    value = path.get('Value')
+    shutil.copy(value, target_path) # kopiera filen till specifierade mappen
