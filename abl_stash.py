@@ -25,4 +25,7 @@ for device_type in device_types:
             file_ref = sample.find('FileRef')
             path = file_ref.find('Path')
             value = path.get('Value')
-            shutil.copy(value, target_path) # kopiera filer till specifierade mappen
+            if os.path.exists(value):
+                shutil.copy(value, target_path) # kopiera filer till specifierad mapp
+            else:
+                print('File missing: ', value)
