@@ -10,13 +10,19 @@ os.makedirs(target_path, exist_ok=True) # skapa mapp om den inte redan finns
 
 with gzip.open(als_path, 'rb') as f:
     file_content = f.read()
-    
+
 # hitta samples i sökvägen
 root = ET.fromstring(file_content)
+
+# skriv ableton version
 version = root.get('Creator')
 print(version)
-for sample in root.iter('SampleRef'):
-    file_ref = sample.find('FileRef')
-    path = file_ref.find('Path')
-    value = path.get('Value')
-    shutil.copy(value, target_path) # kopiera filen till specifierade mappen
+
+device_types = ['OriginalSimpler', 'MultiSampler', 'AudioClip']
+for device_type in device_types:
+    for device in root.iter(device_type):
+        for sample in device.iter('SampleRef'):
+            file_ref = sample.find('FileRef')
+            path = file_ref.find('Path')
+            value = path.get('Value')
+            shutil.copy(value, target_path) # kopiera filer till specifierade mappen
